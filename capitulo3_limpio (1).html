@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuestro Storybook · 3 Años Juntos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crema: '#f6f0e4',
+            pergamino: '#fdf9f0',
+            dorado: '#a9854c',
+            salvia: '#697b68',
+            marron: '#382b27',
+            marronSuave: '#5e4c46',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+            mano: ['Caveat', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f6f0e4;
+      background-image:
+        radial-gradient(rgba(169, 133, 76, 0.09) 1px, transparent 0),
+        radial-gradient(rgba(105, 123, 104, 0.06) 1px, transparent 0);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+      color: #382b27;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+    }
+
+    .ticket-header {
+      background: linear-gradient(145deg, #fdf9f0 0%, #efe4ce 100%);
+      border: 1.5px solid #a9854c;
+      box-shadow: 0 12px 26px -14px rgba(56, 43, 39, 0.28);
+    }
+
+    .polaroid-card {
+      background: #ffffff;
+      padding: 12px 12px 18px 12px;
+      box-shadow:
+        0 14px 28px -12px rgba(56, 43, 39, 0.28),
+        0 4px 10px -4px rgba(56, 43, 39, 0.12);
+    }
+
+    @keyframes softPulse {
+      0% { box-shadow: 0 0 0 0 rgba(169, 133, 76, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(169, 133, 76, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(169, 133, 76, 0); }
+    }
+    .is-playing {
+      animation: softPulse 2.1s infinite;
+    }
+  
+    /* --- Efecto Preliminar: Tormenta Poética (Capítulo 3) --- */
+    body.storm-mode {
+      background-color: #1e2730;
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(120, 145, 168, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(80, 102, 122, 0.22), transparent 50%),
+        linear-gradient(180deg, #1b232b 0%, #26323d 55%, #1d262f 100%);
+      color: #f6f0e4;
+      transition: background 1.4s ease, color 1.2s ease;
+    }
+
+    body.storm-mode.clear-sky {
+      background-color: #f6f0e4;
+      background-image:
+        radial-gradient(rgba(169, 133, 76, 0.09) 1px, transparent 0),
+        radial-gradient(rgba(105, 123, 104, 0.06) 1px, transparent 0);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+      color: #382b27;
+    }
+
+    body.storm-mode .ticket-header {
+      box-shadow: 0 18px 34px -14px rgba(10, 16, 22, 0.6);
+    }
+
+    #storm-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.85;
+      transition: opacity 1.4s ease;
+    }
+
+    body.clear-sky #storm-canvas {
+      opacity: 0;
+    }
+
+    #lightning-flash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(235, 244, 255, 0.9), rgba(200, 220, 240, 0.15) 60%, transparent 100%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    @keyframes thunderFlash {
+      0% { opacity: 0; }
+      8% { opacity: 0.36; }
+      16% { opacity: 0.08; }
+      26% { opacity: 0.52; }
+      38% { opacity: 0.12; }
+      52% { opacity: 0.28; }
+      100% { opacity: 0; }
+    }
+
+    .do-flash {
+      animation: thunderFlash 1.15s ease-out forwards;
+    }
+
+    #storm-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      box-shadow: inset 0 0 110px rgba(8, 12, 18, 0.55);
+      transition: opacity 1.4s ease;
+    }
+
+    body.clear-sky #storm-vignette {
+      opacity: 0;
+    }
+
+    main, footer {
+      position: relative;
+      z-index: 10;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #storm-canvas, #lightning-flash {
+        display: none !important;
+      }
+    }
+
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col storm-mode">
+
+  
+  <canvas id="storm-canvas" aria-hidden="true"></canvas>
+  <div id="lightning-flash" aria-hidden="true"></div>
+  <div id="storm-vignette" aria-hidden="true"></div>
+
+  <main class="w-full max-w-md mx-auto px-4 pt-5 pb-10 flex-1 flex flex-col gap-5">
+
+    <!-- 1. Reproductor de música -->
+    <section aria-label="Reproductor de música de fondo" class="bg-pergamino/95 border border-dorado/45 rounded-2xl px-3.5 py-3 shadow-sm flex flex-col gap-2">
+      <audio id="bg-audio" preload="metadata" loop autoplay>
+        <source src="audio/Carin-Leon-Desde-Que-Te-Tengo-_Letra_.mp3" type="audio/mpeg" />
+      </audio>
+
+      <div class="flex items-center gap-3">
+        <button id="audio-btn" type="button" aria-label="Reproducir o pausar música" class="w-11 h-11 shrink-0 rounded-full bg-marron text-crema flex items-center justify-center shadow hover:bg-marronSuave active:scale-95 transition">
+          <svg id="play-icon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <svg id="pause-icon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+          </svg>
+        </button>
+
+        <div class="flex-1 min-w-0">
+          <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-salvia truncate">
+            Banda Sonora · Capítulo 3
+          </p>
+          <p id="audio-status" class="text-xs font-medium text-marron truncate">
+            Toca Play para iniciar la música
+          </p>
+          <div class="mt-1.5 w-full h-1.5 bg-dorado/20 rounded-full overflow-hidden">
+            <div id="audio-bar" class="h-full w-0 bg-gradient-to-r from-dorado to-salvia rounded-full transition-all duration-300"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <!-- Control preliminar de atmósfera -->
+    <div class="flex items-center justify-between bg-pergamino/90 border border-dorado/40 rounded-full px-3.5 py-1.5 shadow-sm">
+      <span id="storm-label" class="text-[10px] font-semibold uppercase tracking-[0.18em] text-marronSuave">
+        Atmósfera · Tormenta suave
+      </span>
+      <button id="toggle-storm-btn" type="button" class="text-[10px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded-full bg-marron text-crema hover:opacity-90 active:scale-95 transition">
+        Despejar cielo
+      </button>
+    </div>
+
+    <nav aria-label="Capítulos" class="grid grid-cols-5 gap-1 bg-pergamino/90 border border-dorado/35 p-1.5 rounded-2xl shadow-sm">
+      <a href="index.html" class="py-2 px-1 rounded-xl text-[10px] font-semibold text-marronSuave hover:bg-crema transition text-center">Cap. 1</a>
+      <a href="capitulo2.html" class="py-2 px-1 rounded-xl text-[10px] font-semibold text-marronSuave hover:bg-crema transition text-center">Cap. 2</a>
+      <a href="capitulo3.html" class="py-2 px-1 rounded-xl text-[10px] font-semibold bg-marron text-crema shadow transition text-center">Cap. 3</a>
+      <a href="capitulo4.html" class="py-2 px-1 rounded-xl text-[10px] font-semibold text-marronSuave hover:bg-crema transition text-center">Cap. 4</a>
+      <a href="capitulo5.html" class="py-2 px-1 rounded-xl text-[10px] font-semibold text-marronSuave hover:bg-crema transition text-center">Cap. 5</a>
+    </nav>
+
+    <!-- 3. Encabezado tipo boleto -->
+    <header class="ticket-header rounded-2xl px-5 py-5 text-center relative overflow-hidden">
+      <p id="chapter-kicker" class="text-[10px] font-semibold uppercase tracking-[0.24em] text-salvia mb-1"></p>
+      <h1 id="chapter-title" class="font-serif text-3xl font-bold text-marron tracking-tight"></h1>
+      <div class="flex items-center justify-center gap-2 my-2.5">
+        <span class="h-px w-8 bg-dorado/60"></span>
+        <span class="text-dorado text-xs">✦</span>
+        <span class="h-px w-8 bg-dorado/60"></span>
+      </div>
+      <p id="chapter-meta" class="text-[11px] font-medium tracking-[0.18em] text-marronSuave uppercase"></p>
+    </header>
+
+    <!-- 4. Dedicatoria -->
+    <section class="bg-pergamino/90 border border-dorado/35 rounded-2xl px-5 py-4 shadow-sm">
+      <p id="chapter-note-label" class="text-[10px] font-semibold uppercase tracking-[0.2em] text-salvia mb-1.5"></p>
+      <p id="chapter-note" class="font-serif italic text-[15px] leading-relaxed text-marron"></p>
+    </section>
+
+    <!-- 5. Carrusel Polaroid -->
+    <section aria-label="Carrusel de fotografías" class="flex flex-col gap-3">
+      <div class="flex items-center justify-between px-1">
+        <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-salvia">Galería Polaroid</span>
+        <span id="counter" class="text-xs font-medium text-marronSuave bg-pergamino border border-dorado/35 px-2.5 py-0.5 rounded-full">1 / 8</span>
+      </div>
+
+      <div class="relative">
+        <div id="carousel-viewport" class="overflow-hidden rounded-2xl py-3 px-1 touch-pan-y select-none">
+          <div id="carousel-track" class="flex transition-transform duration-500 ease-out"></div>
+        </div>
+
+        <button id="prev-btn" type="button" aria-label="Foto anterior" class="w-10 h-10 rounded-full bg-pergamino/95 border border-dorado/50 text-marron shadow flex items-center justify-center absolute left-1 top-1/2 -translate-y-1/2 hover:bg-crema active:scale-95 transition z-10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <button id="next-btn" type="button" aria-label="Foto siguiente" class="w-10 h-10 rounded-full bg-pergamino/95 border border-dorado/50 text-marron shadow flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 hover:bg-crema active:scale-95 transition z-10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="dots" class="flex items-center justify-center gap-2"></div>
+      <p class="text-center text-[11px] text-marronSuave/80">
+        Desliza con el dedo o usa las flechas para cambiar de foto.
+      </p>
+    </section>
+
+    <div class="flex items-center justify-between gap-3 pt-1">
+      <a href="capitulo2.html" class="flex-1 py-2.5 rounded-xl border border-dorado/50 bg-pergamino text-marron text-xs font-semibold uppercase tracking-wider text-center transition hover:bg-crema">← Anterior</a>
+      <a href="capitulo4.html" class="flex-1 py-2.5 rounded-xl bg-dorado text-pergamino text-xs font-semibold uppercase tracking-wider text-center transition hover:opacity-90">Siguiente →</a>
+    </div>
+
+  </main>
+
+  <footer class="text-center pb-6 px-4">
+    <p class="text-[11px] tracking-[0.18em] uppercase text-marronSuave/80">
+      Nuestro Storybook · Edición 5 Capítulos · 21 Dic 2026
+    </p>
+  </footer>
+
+  <script>
+    const CHAPTER = {
+      kicker: "Álbum de Aniversario · 3 Años",
+      title: "Capítulo 3: Momentos Difíciles",
+      meta: "PRUEBAS QUE NOS HICIERON MÁS FUERTES",
+      noteLabel: "Lo que superamos juntos",
+      note: "“No toda historia de amor se escribe en días soleados; algunas de las páginas más reales se escriben cuando toca sostenerse en medio de la tormenta. En este camino nos tocó despedirnos antes de tiempo: la partida de Honey, con apenas dos años, que todavía duele recordar, y el adiós a tu abuelo —aunque no tengamos fotos de ese momento, dejó huellas profundas en ti que aún se sienten en la memoria—. También vivimos el susto de aquella operación de emergencia: fueron horas de angustia en las que todos nos preocupamos, y yo solo pedía en silencio que estuvieras bien y tranquila, que el miedo pasara rápido. Y aunque no siempre hubo una tragedia de por medio, también nos pusieron a prueba las cargas del día a día: el estrés del trabajo, los problemas y desgastes que viví en la finca en su momento, esa lucha interna por reconstruir mi estabilidad económica —una ansiedad que con el tiempo fui aprendiendo a manejar—, la nostalgia de tener a mi familia lejos (una ausencia que en parte he podido sobrellevar porque tú me prestaste a tu familia y ellos también han sido un apoyo) y también esa impaciencia tuya por querer avanzar más, crecer y consolidarte tanto en lo personal como en lo económico, a veces sintiendo que los tiempos no van tan rápido como quisiéramos. Sé que no soy fácil cuando me encierro en mis problemas y me aparto para cargarlos solo. Pero incluso en mis días grises, cuando la tormenta se hacía pesada, cada uno de estos momentos logramos superarlo gracias a tu apoyo y tu paciencia: tú seguiste ahí, sin soltarme, recordándome que no teníamos que ser perfectos para seguir eligiéndonos. Si llegamos hasta aquí, es porque aprendimos a cruzar la lluvia de la mano.”",
+      ticket: {"title": "Pase #03 · Resiliencia", "desc": "Superado con tu apoyo y paciencia.", "code": "COL-C3-STRENGTH", "url": "https://example.com/c3"},
+      photos: [
+        {"title": "Foto 17", "caption": "Verte ahí, en esa camilla, me encogió el alma; todavía me duele recordar el miedo de no saber qué iba a pasar.", "date": "", "tilt": "-rotate-1", "src": "Fotos/foto17.jpg"},
+        {"title": "Foto 18", "caption": "Horas lentas y de calma frágil, pero nunca estuviste sola.", "date": "", "tilt": "rotate-1", "src": "Fotos/foto18.jpg"},
+        {"title": "Foto 19", "caption": "Cuando el cariño de Honey hacía más llevadero cualquier peso.", "date": "", "tilt": "-rotate-1", "src": "Fotos/foto19.jpg"},
+        {"title": "Foto 20", "caption": "Refugio en casa, risas y ese amor chiquito que nos acompañó.", "date": "", "tilt": "rotate-1", "src": "Fotos/foto20.jpg"},
+        {"title": "Foto 21", "caption": "Llevando a Honey a descansar con el corazón roto, pero agradecido por dos años de compañía.", "date": "", "tilt": "-rotate-1", "src": "Fotos/foto21.jpg"},
+        {"title": "Foto 22", "caption": "Tu primera vez en la finca conmigo; no lo sabías, pero cargaba con un mundo de preocupaciones por dentro.", "date": "", "tilt": "rotate-1", "src": "Fotos/foto22.jpg"},
+        {"title": "Foto 23", "caption": "Mis padres a la distancia; la nostalgia de no tenerlos cerca, compensada por el cariño que me ha dado tu familia.", "date": "", "tilt": "-rotate-1", "src": "Fotos/foto23.jpg"},
+        {"title": "Foto 24", "caption": "Un rincón de paz que nos recuerda que, aun después de la lluvia, siempre vuelven los días bonitos.", "date": "", "tilt": "rotate-1", "src": "Fotos/foto24.jpg"}
+      ],
+    };
+    const IS_CAP_4 = false;
+    const QR_DATA = "https://example.com/c3";
+    const DOWNLOAD_NAME = "capitulo3.html";
+
+    let currentSlide = 0;
+    const track = document.getElementById('carousel-track');
+    const dotsEl = document.getElementById('dots');
+    const counterEl = document.getElementById('counter');
+
+    function createPolaroidFallback(title, date) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+          <defs>
+            <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fdf9f0"/>
+              <stop offset="100%" stop-color="#efe4ce"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#paper)"/>
+          <rect x="18" y="18" width="364" height="264" rx="8" fill="none" stroke="#a9854c" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.65"/>
+          <circle cx="200" cy="118" r="24" fill="none" stroke="#697b68" stroke-width="2" opacity="0.8"/>
+          <path d="M188 124 L197 113 L205 121 L211 115 L218 124 Z" fill="#697b68" opacity="0.7"/>
+          <text x="200" y="176" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="bold" fill="#382b27">${title}</text>
+          <text x="200" y="202" text-anchor="middle" font-family="sans-serif" font-size="12" letter-spacing="2" fill="#a9854c">${date}</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function buildCarousel() {
+      const photos = CHAPTER.photos;
+      track.innerHTML = '';
+      dotsEl.innerHTML = '';
+
+      photos.forEach((item, index) => {
+        const fallbackUri = createPolaroidFallback(item.title, item.date);
+        const slide = document.createElement('div');
+        slide.className = 'w-full shrink-0 px-4 flex justify-center';
+        slide.innerHTML = `
+          <figure class="polaroid-card w-full max-w-[300px] rounded-sm ${item.tilt}">
+            <div class="w-full aspect-[4/3] overflow-hidden rounded-[2px] border border-dorado/20 bg-crema">
+              <img
+                src="${item.src}"
+                alt="${item.title}"
+                loading="lazy"
+                class="w-full h-full object-cover object-center"
+                onerror="this.onerror=null; this.src='${fallbackUri}';"
+              />
+            </div>
+            <figcaption class="pt-3 text-center">
+              <p class="font-mano text-[22px] leading-snug text-marron">${item.caption}</p>
+              
+            </figcaption>
+          </figure>
+        `;
+        track.appendChild(slide);
+
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', `Ir a ${item.title}`);
+        dot.addEventListener('click', () => goToSlide(index));
+        dotsEl.appendChild(dot);
+      });
+
+      syncCarousel();
+    }
+
+    function syncCarousel() {
+      const total = CHAPTER.photos.length;
+      track.style.transform = `translateX(-${currentSlide * 100}%)`;
+      counterEl.textContent = `${currentSlide + 1} / ${total}`;
+      Array.from(dotsEl.children).forEach((dot, idx) => {
+        dot.className = idx === currentSlide
+          ? 'h-2 w-6 rounded-full bg-dorado transition-all duration-300'
+          : 'h-2 w-2 rounded-full bg-dorado/35 transition-all duration-300';
+      });
+    }
+
+    function goToSlide(index) {
+      const total = CHAPTER.photos.length;
+      currentSlide = (index + total) % total;
+      syncCarousel();
+    }
+
+    function initChapter() {
+      document.title = `${CHAPTER.title} · Nuestro Storybook`;
+      document.getElementById('chapter-kicker').textContent = CHAPTER.kicker;
+      document.getElementById('chapter-title').textContent = CHAPTER.title;
+      document.getElementById('chapter-meta').textContent = CHAPTER.meta;
+      document.getElementById('chapter-note-label').textContent = CHAPTER.noteLabel;
+      document.getElementById('chapter-note').textContent = CHAPTER.note;
+
+      buildCarousel();
+    }
+
+    document.getElementById('prev-btn').addEventListener('click', () => goToSlide(currentSlide - 1));
+    document.getElementById('next-btn').addEventListener('click', () => goToSlide(currentSlide + 1));
+
+    const viewport = document.getElementById('carousel-viewport');
+    let startX = 0;
+    viewport.addEventListener('touchstart', (e) => { startX = e.changedTouches[0].screenX; }, { passive: true });
+    viewport.addEventListener('touchend', (e) => {
+      const diff = startX - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 38) goToSlide(diff > 0 ? currentSlide + 1 : currentSlide - 1);
+    }, { passive: true });
+
+    const bgAudio = document.getElementById('bg-audio');
+    const audioBtn = document.getElementById('audio-btn');
+    const playIcon = document.getElementById('play-icon');
+    const pauseIcon = document.getElementById('pause-icon');
+    const audioStatus = document.getElementById('audio-status');
+    const audioBar = document.getElementById('audio-bar');
+
+    let ctx = null;
+    let playing = false;
+    let usingFallback = false;
+    let userPaused = false;
+    let stepTimer = null;
+    let barTimer = null;
+    let barProgress = 0;
+    let noteIndex = 0;
+    let unlockBound = false;
+    const NOTES = [146.83, 174.61, 220.00, 261.63, 130.81, 164.81, 196.00, 220.00];
+
+    function setPlayingUI(isPlaying) {
+      playing = isPlaying;
+      playIcon.classList.toggle('hidden', isPlaying);
+      pauseIcon.classList.toggle('hidden', !isPlaying);
+      audioBtn.classList.toggle('is-playing', isPlaying);
+    }
+
+    function clearAudioTimers() {
+      clearInterval(stepTimer);
+      clearInterval(barTimer);
+      stepTimer = null;
+      barTimer = null;
+    }
+
+    function startProgressWatcher() {
+      clearInterval(barTimer);
+      barTimer = setInterval(() => {
+        if (!usingFallback && bgAudio.duration && !Number.isNaN(bgAudio.duration)) {
+          audioBar.style.width = `${(bgAudio.currentTime / bgAudio.duration) * 100}%`;
+        }
+      }, 300);
+    }
+
+    function pluckNote(freq) {
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1150, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.06, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 1.4);
+    }
+
+    function startFallbackAudio() {
+      clearAudioTimers();
+      usingFallback = true;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!ctx) ctx = new AudioContextClass();
+      if (ctx.state === 'suspended') ctx.resume();
+      setPlayingUI(true);
+      pluckNote(NOTES[noteIndex % NOTES.length]);
+      noteIndex++;
+      stepTimer = setInterval(() => {
+        pluckNote(NOTES[noteIndex % NOTES.length]);
+        noteIndex++;
+      }, 980);
+      barTimer = setInterval(() => {
+        barProgress = (barProgress + 3) % 100;
+        audioBar.style.width = `${barProgress}%`;
+      }, 300);
+      audioStatus.textContent = 'Respaldo Web Audio (revisa audio/Carin-Leon-Desde-Que-Te-Tengo-_Letra_.mp3)';
+    }
+
+    function bindUnlockOnTouch() {
+      if (unlockBound) return;
+      unlockBound = true;
+      const unlock = () => {
+        if (!playing && !userPaused) {
+          startMusic(false);
+        }
+      };
+      document.addEventListener('pointerdown', unlock, { once: true, passive: true });
+      document.addEventListener('touchstart', unlock, { once: true, passive: true });
+      document.addEventListener('keydown', unlock, { once: true });
+    }
+
+    async function startMusic(isAuto = false) {
+      userPaused = false;
+      clearAudioTimers();
+      try {
+        bgAudio.muted = false;
+        await bgAudio.play();
+        usingFallback = false;
+        setPlayingUI(true);
+        audioStatus.textContent = 'Reproduciendo Carin-Leon-Desde-Que-Te-Tengo-_Letra_.mp3…';
+        startProgressWatcher();
+      } catch (_) {
+        if (isAuto) {
+          setPlayingUI(false);
+          audioStatus.textContent = 'Toca la pantalla para iniciar la música';
+          bindUnlockOnTouch();
+        } else {
+          startFallbackAudio();
+        }
+      }
+    }
+
+    function stopMusic() {
+      userPaused = true;
+      clearAudioTimers();
+      bgAudio.pause();
+      if (ctx && ctx.state === 'running') {
+        ctx.suspend().catch(() => {});
+      }
+      setPlayingUI(false);
+      audioStatus.textContent = usingFallback
+        ? 'Respaldo pausado — Toca Play'
+        : 'Música pausada — Toca Play';
+    }
+
+    audioBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (playing) stopMusic();
+      else startMusic(false);
+    });
+
+    bgAudio.addEventListener('play', () => {
+      usingFallback = false;
+      userPaused = false;
+      setPlayingUI(true);
+      audioStatus.textContent = 'Reproduciendo Carin-Leon-Desde-Que-Te-Tengo-_Letra_.mp3…';
+      startProgressWatcher();
+    });
+
+    bgAudio.addEventListener('pause', () => {
+      if (!usingFallback) {
+        clearInterval(barTimer);
+        barTimer = null;
+        setPlayingUI(false);
+        if (!userPaused) {
+          audioStatus.textContent = 'Toca la pantalla para iniciar la música';
+          bindUnlockOnTouch();
+        } else {
+          audioStatus.textContent = 'Música pausada — Toca Play';
+        }
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      startMusic(true);
+    });
+
+    // --- Animación preliminar de tormenta (lluvia + relámpagos suaves + despeje en la última foto) ---
+    const stormCanvas = document.getElementById('storm-canvas');
+    const sCtx = stormCanvas.getContext('2d');
+    const flashEl = document.getElementById('lightning-flash');
+    const toggleStormBtn = document.getElementById('toggle-storm-btn');
+    const stormLabel = document.getElementById('storm-label');
+    let stormActive = true;
+    let manualClear = false;
+    let drops = [];
+
+    function resizeStorm() {
+      stormCanvas.width = window.innerWidth;
+      stormCanvas.height = window.innerHeight;
+      const count = Math.min(220, Math.floor(window.innerWidth / 3.5));
+      drops = Array.from({ length: count }, () => ({
+        x: Math.random() * stormCanvas.width,
+        y: Math.random() * stormCanvas.height,
+        len: 18 + Math.random() * 26,
+        speed: 10 + Math.random() * 8,
+        alpha: 0.24 + Math.random() * 0.36
+      }));
+    }
+
+    function drawRain() {
+      sCtx.clearRect(0, 0, stormCanvas.width, stormCanvas.height);
+      if (stormActive) {
+        sCtx.strokeStyle = 'rgba(210, 226, 240, 0.55)';
+        sCtx.lineWidth = 1.45;
+        drops.forEach((d) => {
+          sCtx.globalAlpha = d.alpha;
+          sCtx.beginPath();
+          sCtx.moveTo(d.x, d.y);
+          sCtx.lineTo(d.x - d.len * 0.22, d.y + d.len);
+          sCtx.stroke();
+          d.x -= d.speed * 0.22;
+          d.y += d.speed;
+          if (d.y > stormCanvas.height + 20) {
+            d.y = -20;
+            d.x = Math.random() * (stormCanvas.width + 60);
+          }
+        });
+        sCtx.globalAlpha = 1;
+      }
+      requestAnimationFrame(drawRain);
+    }
+
+    function triggerLightning() {
+      if (stormActive && !document.hidden) {
+        flashEl.classList.remove('do-flash');
+        void flashEl.offsetWidth;
+        flashEl.classList.add('do-flash');
+      }
+      const nextDelay = 3200 + Math.random() * 4300;
+      setTimeout(triggerLightning, nextDelay);
+    }
+
+    function setStormState(on) {
+      stormActive = on;
+      document.body.classList.toggle('clear-sky', !on);
+      stormLabel.textContent = on ? 'Atmósfera · Tormenta suave' : 'Atmósfera · Después de la lluvia';
+      toggleStormBtn.textContent = on ? 'Despejar cielo' : 'Volver tormenta';
+    }
+
+    toggleStormBtn.addEventListener('click', () => {
+      manualClear = stormActive;
+      setStormState(!stormActive);
+    });
+
+    // Al llegar a la última foto (Foto 24), la tormenta se despeja sola si no se forzó manualmente
+    const origSyncCarousel = syncCarousel;
+    syncCarousel = function () {
+      origSyncCarousel();
+      if (!manualClear) {
+        const isLast = currentSlide === CHAPTER.photos.length - 1;
+        setStormState(!isLast);
+      }
+    };
+
+    window.addEventListener('resize', resizeStorm);
+    resizeStorm();
+    drawRain();
+    setTimeout(triggerLightning, 2200);
+
+    initChapter();
+  </script>
+</body>
+</html>
